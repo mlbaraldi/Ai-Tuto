@@ -15,6 +15,10 @@ Pensado para rodar numa pane dedicada do seu gerenciador de terminal
 
 1. Observa o repositório com **fsnotify** (reação a salvamentos) + **polling**
    a cada 30s como fallback (editores e operações git que burlam inotify).
+   Apenas **arquivos de código** são observados (Go, TypeScript, JavaScript,
+   Python, Rust, C/C++, Java, etc.) — arquivos de dados/config/documentação
+   (json, yaml, toml, markdown) e **arquivos ou pastas ocultas** (que começam
+   com `.`) são ignorados.
 2. Cada mudança passa por um **debounce de 5s** (evita spam ao salvar várias
    vezes seguidas).
 3. Ao detectar uma mudança, lê o arquivo + o `git diff` + o **README do

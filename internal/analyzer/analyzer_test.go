@@ -25,8 +25,6 @@ func Test_DetectLanguage_known_extensions(t *testing.T) {
 		{"query.sql", "SQL"},
 		{"index.html", "HTML"},
 		{"style.css", "CSS"},
-		{"config.json", "JSON"},
-		{"config.yaml", "YAML"},
 		{"Dockerfile", "Dockerfile"},
 		{"main.tf", "Terraform"},
 		{"service.proto", "Protobuf"},
@@ -54,7 +52,7 @@ func Test_DetectLanguage_known_extensions(t *testing.T) {
 }
 
 func Test_DetectLanguage_unknown_returns_empty(t *testing.T) {
-	tests := []string{"file.xyz", "README", "noext", ".hidden", "archive.tar.gz"}
+	tests := []string{"file.xyz", "README", "noext", ".hidden", "archive.tar.gz", "config.json", "config.yaml", "config.toml", "docs.md"}
 	for _, path := range tests {
 		t.Run(path, func(t *testing.T) {
 			// When
@@ -65,5 +63,30 @@ func Test_DetectLanguage_unknown_returns_empty(t *testing.T) {
 				t.Errorf("DetectLanguage(%q) = %q, want empty", path, got)
 			}
 		})
+	}
+}
+
+func Test_CodeExtensions_covers_common_languages_and_is_sorted(t *testing.T) {
+	// When
+	exts := CodeExtensions()
+
+	// Then — cobre as extensões esperadas
+	for _, want := range []string{".go", ".ts", ".js", ".py", ".rs", ".java", ".cpp", ".css", ".sql"} {
+		found := false
+		for _, ext := range exts {
+			if ext == want {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("CodeExtensions() não inclui %q", want)
+		}
+	}
+	// e está ordenada
+	for i := 1; i < len(exts); i++ {
+		if exts[i-1] > exts[i] {
+			t.Fatalf("CodeExtensions() não está ordenada em %q > %q", exts[i-1], exts[i])
+		}
 	}
 }

@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"tuto/internal/types"
@@ -76,87 +77,48 @@ func gitDiff(ctx context.Context, repoRoot, rel string) (string, error) {
 	return out.String(), nil
 }
 
+// codeExtensions maps lowercase file extensions to their display language
+// name. Only true code files are watched; data/config/documentation formats
+// (json, yaml, toml, markdown) are deliberately excluded.
+var codeExtensions = map[string]string{
+	".go": "Go", ".ts": "TypeScript", ".tsx": "TypeScript", ".mts": "TypeScript", ".cts": "TypeScript",
+	".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript",
+	".py": "Python", ".pyi": "Python",
+	".rs": "Rust", ".java": "Java", ".rb": "Ruby", ".php": "PHP",
+	".c": "C", ".h": "C (header)",
+	".cpp": "C++", ".cc": "C++", ".cxx": "C++", ".hpp": "C++", ".hh": "C++", ".hxx": "C++",
+	".cs": "C#", ".swift": "Swift", ".kt": "Kotlin", ".kts": "Kotlin",
+	".sh": "Shell", ".bash": "Shell", ".zsh": "Shell",
+	".sql": "SQL", ".html": "HTML", ".htm": "HTML",
+	".css": "CSS", ".scss": "CSS", ".sass": "CSS", ".less": "CSS",
+	".dockerfile": "Dockerfile",
+	".tf":         "Terraform", ".proto": "Protobuf",
+	".lua": "Lua", ".r": "R", ".dart": "Dart",
+	".ex": "Elixir", ".exs": "Elixir", ".erl": "Erlang", ".hs": "Haskell",
+	".scala": "Scala", ".clj": "Clojure", ".cljs": "Clojure", ".zig": "Zig",
+	".vue": "Vue", ".svelte": "Svelte",
+}
+
+// CodeExtensions returns the sorted list of file extensions Tuto treats as
+// code. The caller should not mutate the returned slice.
+func CodeExtensions() []string {
+	exts := make([]string, 0, len(codeExtensions))
+	for ext := range codeExtensions {
+		exts = append(exts, ext)
+	}
+	sort.Strings(exts)
+	return exts
+}
+
 // DetectLanguage maps a file path to a display name for the LLM prompt.
 func DetectLanguage(path string) string {
 	ext := strings.ToLower(filepath.Ext(path))
-	switch ext {
-	case ".go":
-		return "Go"
-	case ".ts", ".tsx", ".mts", ".cts":
-		return "TypeScript"
-	case ".js", ".jsx", ".mjs", ".cjs":
-		return "JavaScript"
-	case ".py", ".pyi":
-		return "Python"
-	case ".rs":
-		return "Rust"
-	case ".java":
-		return "Java"
-	case ".rb":
-		return "Ruby"
-	case ".php":
-		return "PHP"
-	case ".c":
-		return "C"
-	case ".h":
-		return "C (header)"
-	case ".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx":
-		return "C++"
-	case ".cs":
-		return "C#"
-	case ".swift":
-		return "Swift"
-	case ".kt", ".kts":
-		return "Kotlin"
-	case ".sh", ".bash", ".zsh":
-		return "Shell"
-	case ".sql":
-		return "SQL"
-	case ".html", ".htm":
-		return "HTML"
-	case ".css", ".scss", ".sass", ".less":
-		return "CSS"
-	case ".json":
-		return "JSON"
-	case ".yaml", ".yml":
-		return "YAML"
-	case ".toml":
-		return "TOML"
-	case ".md", ".markdown":
-		return "Markdown"
-	case ".dockerfile":
-		return "Dockerfile"
-	case ".tf":
-		return "Terraform"
-	case ".proto":
-		return "Protobuf"
-	case ".lua":
-		return "Lua"
-	case ".r":
-		return "R"
-	case ".dart":
-		return "Dart"
-	case ".ex", ".exs":
-		return "Elixir"
-	case ".erl":
-		return "Erlang"
-	case ".hs":
-		return "Haskell"
-	case ".scala":
-		return "Scala"
-	case ".clj", ".cljs":
-		return "Clojure"
-	case ".zig":
-		return "Zig"
-	case ".vue":
-		return "Vue"
-	case ".svelte":
-		return "Svelte"
-	default:
-		base := strings.ToLower(filepath.Base(path))
-		if base == "dockerfile" {
-			return "Dockerfile"
-		}
-		return ""
+	if lang, ok := codeExtensions[ext]; ok {
+		return lang
 	}
+	base := strings.ToLower(filepath.Base(path))
+	if base == "dockerfile" {
+		return "Dockerfile"
+	}
+	return ""
 }

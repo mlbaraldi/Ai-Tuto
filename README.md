@@ -4,7 +4,8 @@ Um tutor de código que vive no terminal. O Tuto observa um repositório em
 tempo real e, ao detectar mudanças, consulta um LLM e mostra dicas de boas
 práticas, segurança, performance, correção de bugs e arquitetura.
 
-A tartaruga 🐢 é a mascote do Tuto: devagar e sempre, ela acompanha cada
+A ideia é ser como a tartaruga 🐢. Nem sempre queremos rapidez. Às vezes queremos as rédeas
+de volta às mãos para aprender de forma acelerada. O Tuto faz isso. A cada momento, a cada
 salvamento sem atrapalhar o fluxo — e, quando você menos espera, deixa uma dica
 valiosa no canto da tela.
 

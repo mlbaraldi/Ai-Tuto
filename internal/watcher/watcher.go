@@ -30,6 +30,9 @@ type Options struct {
 	// Extensions, when non-empty, restricts emitted changes to files with one
 	// of these extensions (lowercase, with dot). Empty means all files.
 	Extensions []string
+	// IgnoreHidden, when true, skips any file or directory whose name starts
+	// with a dot (".git", ".env", "foo/.config", ...).
+	IgnoreHidden bool
 	// IgnoreUnknownLang, when true, drops files whose language cannot be
 	// detected (unless Extensions is empty).
 	IgnoreUnknownLang bool
@@ -133,7 +136,8 @@ func (w *Watcher) shutdown() {
 	close(w.changes)
 }
 
-// addTree registers a recursive fsnotify watch, skipping excluded dirs.
+// addTree registers a recursive fsnotify watch, skipping excluded and hidden
+// dirs.
 func (w *Watcher) addTree(fsw *fsnotify.Watcher, dir string) error {
 	return filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
@@ -143,6 +147,9 @@ func (w *Watcher) addTree(fsw *fsnotify.Watcher, dir string) error {
 			return nil
 		}
 		base := d.Name()
+		if w.opts.IgnoreHidden && strings.HasPrefix(base, ".") {
+			return filepath.SkipDir
+		}
 		for _, ex := range w.opts.ExcludeDirs {
 			if base == ex {
 				return filepath.SkipDir
@@ -158,6 +165,9 @@ func (w *Watcher) handleFSEvent(ev fsnotify.Event) {
 	}
 	rel, ok := w.relPath(ev.Name)
 	if !ok || w.excluded(rel) {
+		return
+	}
+	if w.opts.IgnoreHidden && strings.HasPrefix(filepath.Base(rel), ".") {
 		return
 	}
 	if ev.Op&fsnotify.Remove != 0 || ev.Op&fsnotify.Rename != 0 {
@@ -184,8 +194,14 @@ func (w *Watcher) snapshotLocked(dir string) {
 		if err != nil {
 			return nil
 		}
+		base := d.Name()
+		if w.opts.IgnoreHidden && strings.HasPrefix(base, ".") {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
 		if d.IsDir() {
-			base := d.Name()
 			for _, ex := range w.opts.ExcludeDirs {
 				if base == ex {
 					return filepath.SkipDir

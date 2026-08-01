@@ -122,9 +122,10 @@ func run(ov config.Overrides, oneShotFile string) error {
 	w, err := watcher.New(cfg.Repo, watcher.Options{
 		PollInterval:      cfg.PollInterval,
 		Debounce:          cfg.Debounce,
-		ExcludeDirs:       []string{".git", "node_modules", "vendor", "dist", "build", ".cache"},
+		ExcludeDirs:       []string{"node_modules", "vendor", "dist", "build"},
 		ExcludeFiles:      []string{config.DefaultTutoFile},
-		Extensions:        nil, // observe all files; language detected later
+		Extensions:        analyzer.CodeExtensions(),
+		IgnoreHidden:      true,
 		IgnoreUnknownLang: false,
 	})
 	if err != nil {

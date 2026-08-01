@@ -1,0 +1,30 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - errorlint
+    - exhaustive
+    - copyloopvar
+    - contextcheck
+    - nilnil
+    - revive
+    - sloglint
+    - gocritic
+    - prealloc
+    - unconvert
+    - whitespace
+    - forcetypeassert
+    - wastedassign
+
+formatters:
+  enable:
+    - goimports
+
+run:
+  timeout: 5m

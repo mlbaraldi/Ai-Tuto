@@ -1,0 +1,32 @@
+# Configuração do Tuto — copie para ~/.config/tuto/config.toml
+# Todos os campos são opcionais; os defaults estão indicados.
+
+# Repositório a observar. Se omitido, usa o diretório atual.
+repo = "/home/voce/dev/meu-projeto"
+
+# Modelo LLM usado para gerar as dicas.
+model = "deepseek-v4-flash"
+
+# Idioma das dicas (BCP-47).
+language = "pt-BR"
+
+# Endpoint base da API OpenAI-compatible.
+# base_url = "https://opencode.ai/zen/go/v1"
+
+# Chave da API. Se omitida, o Tuto procura a chave do provider
+# opencode-go em ~/.local/share/opencode/auth.json.
+# api_key = "sk-..."
+
+# Intervalo do polling de fallback e o debounce após um salvamento.
+poll_interval = "30s"
+debounce = "5s"
+
+# Categorias de dicas desejadas (vazio ou omitido = todas).
+# Opções: boas_praticas, seguranca, performance, bug, arquitetura
+# tip_types = ["seguranca", "performance"]
+
+# Arquivo de dicas mantido na raiz do repositório (vazio = desabilitado).
+tuto_file = "tuto.md"
+
+# Envia o README do projeto como contexto para o LLM.
+readme = true
